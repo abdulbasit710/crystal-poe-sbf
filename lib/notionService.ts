@@ -711,6 +711,28 @@ const canonicalBradInvestorRows = async (): Promise<PortalDatabaseRow[]> => {
   }];
 };
 
+export const findCanonicalNewBuildUser = async (email: string): Promise<BlueprintUser | null> => {
+  if (!newBuildZoneEnabled()) return null;
+  const target = email.trim().toLowerCase();
+  if (target !== "bruce@edenelevations3.com") return null;
+  const profile = (await canonicalBradInvestorRows())[0];
+  const profileEmail = (profile?.fields.email || "").trim().toLowerCase();
+  if (!profile || profileEmail !== target) return null;
+  return {
+    id: profile.id,
+    name: profile.fields["investor name"] || profile.title || "Bruce Edwards",
+    email: profileEmail,
+    role: "investor",
+    relationshipType: profile.fields["capital role"] || "Investor / Buyer",
+    status: "active",
+    accessLevel: "Investor Portal",
+    ndaStatus: profile.fields["nda status"],
+    verificationStatus: "Verified",
+    rawFields: profile.fields,
+    source: "notion",
+  };
+};
+
 const fieldsFromNewBuildCode = (value: string) => Object.fromEntries(
   value.split(/\r?\n/).flatMap((line) => {
     const match = line.match(/^([^:]{2,80}):\s*(.*)$/);

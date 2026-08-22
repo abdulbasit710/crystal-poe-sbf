@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findApprovedPortalUser, NotionConfigError } from "@/lib/notionService";
+import { findApprovedPortalUser, findCanonicalNewBuildUser, NotionConfigError } from "@/lib/notionService";
 import { getApprovedCoreUser, getCoreUserAccessStatus, CorePortalError } from "@/lib/corePortal";
 import { createOtp } from "@/lib/otpStore";
 // Email delivery is temporarily disabled while the portal is being revised.
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       coreLookupError = error;
       return null;
     });
-    const user = coreUser ?? await findApprovedPortalUser(email);
+    const user = coreUser ?? await findCanonicalNewBuildUser(email) ?? await findApprovedPortalUser(email);
 
     if (!user) {
       if (coreLookupError) throw coreLookupError;

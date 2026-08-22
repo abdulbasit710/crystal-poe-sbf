@@ -1,6 +1,6 @@
 import { Client } from "@notionhq/client";
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
-import { canonicalNewBuildSectionsForUser, type BlueprintUser, type DynamicPortalDataSection, type PortalDatabaseRow } from "./notionService";
+import { canonicalNewBuildSectionsForUser, findCanonicalNewBuildUser, type BlueprintUser, type DynamicPortalDataSection, type PortalDatabaseRow } from "./notionService";
 import type { Role } from "./types";
 import { PortalAccessError, type PortalIdentity } from "./portalAuth";
 
@@ -155,6 +155,10 @@ async function query(key: CoreSourceKey) {
 const roleOf = (value: string): Role => /admin/i.test(value) ? "admin" : /partner/i.test(value) ? "partner" : /lender/i.test(value) ? "lender" : /investor|buyer/i.test(value) ? "investor" : "member";
 export async function getApprovedCoreUser(email: string): Promise<BlueprintUser | null> {
   const target = email.trim().toLowerCase();
+  if (target === "bruce@edenelevations3.com" && process.env.NOTION_NEW_BUILD_ZONE_PAGE_ID?.trim()) {
+    const canonicalUser = await findCanonicalNewBuildUser(target).catch(() => null);
+    if (canonicalUser) return canonicalUser;
+  }
   const page = (await query("people")).find((item) => field(fieldsOf(item), ["Email", "Login Email", "Portal Email"]).trim().toLowerCase() === target);
   if (!page) return null;
   const fields = fieldsOf(page);
